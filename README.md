@@ -65,7 +65,7 @@ npm run dev
 
 ## ⚙️ Environment Variables
 
-Create a `.env` file in the root directory:
+Copy `.env.example` to `.env` and fill in your values:
 
 ```env
 # Database
