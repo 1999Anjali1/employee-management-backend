@@ -1,25 +1,42 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
+  "name": "ems-suite-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "EMS Suite API: employees, leave approvals, document expiry, audit log and an HR agent",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "engines": {
+    "node": ">=20"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "lint": "eslint .",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "make-admin": "node src/db/make-admin.js"
+  },
+  "author": "Anjali P",
+  "license": "MIT",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
-    "crypto": "^1.0.1",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "multer": "^2.1.1",
-    "nodemailer": "^8.0.7",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.4.1",
     "pdf-parse": "^1.1.1",
-    "pdfjs-dist": "^5.7.284",
-    "pg": "^8.21.0"
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "supertest": "^7.3.2"
   }
 }

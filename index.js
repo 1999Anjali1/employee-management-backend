@@ -1,34 +1,15 @@
-const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
+const config = require('./src/config');
+const { createApp } = require('./src/app');
+const { migrate } = require('./src/db/migrate');
+const { seedDemo } = require('./src/db/seed');
 
-const employeeRoutes = require('./routes/employee.routes');
-const authRoutes = require('./routes/auth.routes');
+async function start() {
+  await migrate();
+  if (config.demoMode) await seedDemo();
+  createApp().listen(config.port, () => console.log(`EMS Suite API listening on port ${config.port}`));
+}
 
-const app = express();
-
-app.use(cors({
-  origin: [
-    'http://localhost:4200',
-    'https://employee-management-frontend-ivory-ten.vercel.app'
-  ],
-  credentials: true
-}));
-
-app.use(express.json());
-
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date() });
-});
-
-const aiRoutes = require('./routes/ai.routes');
-app.use('/api/ai', aiRoutes);
-
-app.use('/api/employees', employeeRoutes);
-app.use('/api/auth', authRoutes);
-
-const PORT = process.env.PORT || 10000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+start().catch((err) => {
+  console.error('Could not start:', err);
+  process.exit(1);
 });
