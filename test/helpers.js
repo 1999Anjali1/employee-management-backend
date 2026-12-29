@@ -1,10 +1,3 @@
-process.env.NODE_ENV = 'test';
-process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/ems_test';
-process.env.AI_API_KEY = '';
-process.env.GROQ_API_KEY = '';
-process.env.EMAIL_USER = '';
-if (!/test/.test(process.env.DATABASE_URL)) throw new Error('Tests delete all data, so the database name must contain "test".');
-
 const request = require('supertest');
 const { createApp } = require('../src/app');
 const { pool } = require('../src/db/pool');
@@ -13,7 +6,10 @@ const { seedDemo, DEMO_PASSWORD } = require('../src/db/seed');
 const { addDays, today, isWeekend } = require('../src/lib/dates');
 
 const log = console.log;
+/** Tests delete everything, so ask the database itself which one this is before touching it. */
 async function setup() {
+  const { rows } = await pool.query('SELECT current_database() AS name');
+  if (!rows[0].name.includes('test')) throw new Error(`Refusing to delete data in "${rows[0].name}". Use a database with "test" in its name.`);
   console.log = () => {};
   await migrate();
   await seedDemo({ reset: true });
