@@ -16,12 +16,12 @@ const leaveType = z.enum(['annual', 'sick', 'emergency', 'unpaid']);
 const tools = {
   find_people: {
     roles: ALL,
-    description: 'Search the staff directory by name, job title or department.',
-    schema: z.object({ q: z.string().max(80).optional(), department: z.string().max(80).optional() }),
+    description: 'Search the staff directory by name, job title or department. Returns each person\'s job title, department, manager and joining date, so it also answers who joined first (longest-serving) or most recently.',
+    schema: z.object({ q: z.string().max(80).optional(), department: z.string().max(80).optional(), sort: z.enum(['name', 'longest_serving', 'newest']).default('name') }),
     step: 'Searched the staff directory',
     run: async (user, args) => {
-      const { items, total } = await employees.list(user, { ...args, pageSize: 15 });
-      return { total, people: items.map((e) => ({ id: e.id, name: employees.fullName(e), position: e.position, department: e.department, manager: e.manager_name, hired: e.hire_date })) };
+      const { items, total } = await employees.list(user, { ...args, sort: { name: 'name', longest_serving: 'hire_date_first', newest: 'hire_date' }[args.sort], pageSize: 15 });
+      return { total, people: items.map((e) => ({ id: e.id, name: employees.fullName(e), position: e.position, department: e.department, manager: e.manager_name, joined: e.hire_date })) };
     },
   },
   count_people: {

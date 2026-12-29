@@ -75,6 +75,13 @@ test('the agent proposes, and nothing is saved until the user confirms', async (
   await employee.post('/leave').send({ type: proposal.type, start_date: proposal.start_date, end_date: proposal.end_date }).expect(201);
 });
 
+test('finds the longest-serving person, and removes Markdown from the answer', async () => {
+  const sent = fakeModel(call('find_people', { department: 'Engineering', sort: 'longest_serving' }), { content: '**Daniel Okafor** joined first.' });
+  const { reply } = await ask(await signIn('employee@example.com'), 'Who is the longest-serving person in Engineering?');
+  assert.equal(JSON.parse(sent[1].messages.at(-1).content).people[0].name, 'Daniel Okafor');
+  assert.equal(reply, 'Daniel Okafor joined first.');
+});
+
 test('bad arguments go back to the model as an error', async () => {
   const sent = fakeModel(call('who_is_away', { from: 'soon' }), { content: 'Which dates?' });
   await ask(await signIn('employee@example.com'), 'who is away soon');

@@ -7,6 +7,7 @@ const SORTS = {
   name: 'e.first_name, e.last_name',
   department: 'e.department, e.first_name',
   hire_date: 'e.hire_date DESC NULLS LAST',
+  hire_date_first: 'e.hire_date NULLS LAST',
 };
 const SELECT = `
   SELECT e.id, e.first_name, e.last_name, e.email, e.phone, e.department, e.position, e.salary, e.hire_date,
