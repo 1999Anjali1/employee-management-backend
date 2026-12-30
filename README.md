@@ -1,8 +1,40 @@
 # EMS Suite API
 
+[![CI](https://github.com/1999Anjali1/employee-management-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/1999Anjali1/employee-management-backend/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 The API behind [EMS Suite](https://github.com/1999Anjali1/employee-management-frontend): employees, leave approvals, document expiry, an audit log and an HR assistant.
 
 **Node.js, Express 5, PostgreSQL, Zod.** Tested against a real PostgreSQL database in GitHub Actions.
+
+**[Open the live demo](https://employee-management-frontend-ivory-ten.vercel.app)** or read the [API reference](docs/API.md).
+
+## How a request travels
+
+```mermaid
+flowchart LR
+    A[Angular app] --> R[routes<br/>check the input and the role]
+    A -->|question| AI[assistant]
+    AI -->|as the signed-in user| S
+    R --> S[services<br/>business rules]
+    S --> D[(PostgreSQL)]
+    S -->|same transaction| L[(audit log)]
+```
+
+The screens and the assistant use the same services, so a rule is written once and cannot be avoided.
+
+## Tables
+
+```mermaid
+erDiagram
+    employees ||--o{ employees : manages
+    employees |o--o| users : "signs in as"
+    employees ||--o{ leave_requests : asks
+    leave_types ||--o{ leave_requests : "is of type"
+    users |o--o{ leave_requests : decides
+    employees ||--o{ documents : has
+    users |o--o{ audit_logs : causes
+```
 
 ## Design decisions
 
@@ -57,6 +89,7 @@ src/
   db/           migrations, demo data
   middleware/   session, errors
 test/           API tests
+docs/           API reference
 ```
 
 ## Deploy
